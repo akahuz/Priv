@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Time Together</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background: linear-gradient(135deg, #f8c8dc, #ffeff7);
+      color: #a83279;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 40px 20px;
+    }
+    h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 4px #fce4ec;
+      font-weight: 600;
+    }
+    p {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    #startButton {
+      padding: 12px 30px;
+      font-size: 1.4em;
+      cursor: pointer;
+      background-color: #f48fb1;
+      border: none;
+      border-radius: 25px;
+      color: white;
+      box-shadow: 0 4px 8px rgba(244, 143, 177, 0.6);
+      transition: background-color 0.3s ease;
+    }
+    #startButton:hover {
+      background-color: #ec407a;
+      box-shadow: 0 6px 12px rgba(236, 64, 122, 0.8);
+    }
+    #counter {
+      font-weight: bold;
+      color: #ad1457;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      margin-top: 30px;
+      display: inline-block;
+      text-align: left;
+      line-height: 1.6;
+    }
+    #counter p {
+      margin: 5px 0;
+      font-size: 2.2em;
+    }
+    /* lines under hours, minutes, seconds */
+    #hoursLine, #minutesLine, #secondsLine {
+      border-bottom: 2px solid #ad1457;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+
+    #messagesContainer {
+      margin-top: 25px;
+      max-width: 250px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+      position: relative;
+      min-height: 60px; /* to avoid layout jump */
+    }
+    .popupMessage {
+      background: #ffcee8;
+      border: 2px solid #f48fb1;
+      border-radius: 12px;
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: #880e4f;
+      box-shadow: 0 3px 5px rgba(244, 143, 177, 0.7);
+      margin: 5px 5px 0 5px;
+      white-space: normal;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h1>Us. (H+C)</h1>
+  <p>Here you can see how long we've been together.</p>
+  <button id="startButton">View</button>
+
+  <div id="counter" style="display:none;">
+    <p id="days"></p>
+    <p id="hoursLine"></p>
+    <p id="hours"></p>
+    <p id="minutesLine"></p>
+    <p id="minutes"></p>
+    <p id="secondsLine"></p>  <!-- Added this line -->
+    <p id="seconds"></p>
+  </div>
+
+  <div id="messagesContainer"></div>
+
+  <script>
+    const startButton = document.getElementById('startButton');
+    const counter = document.getElementById('counter');
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const hoursLineEl = document.getElementById('hoursLine');
+    const minutesEl = document.getElementById('minutes');
+    const minutesLineEl = document.getElementById('minutesLine');
+    const secondsEl = document.getElementById('seconds');
+    const secondsLineEl = document.getElementById('secondsLine'); // got the new line
+    const messagesContainer = document.getElementById('messagesContainer');
+
+    const startDate = new Date('2023-09-07T00:00:00'); // Your start date
+
+    function updateCounter() {
+      const now = new Date();
+      const timeDiff = now - startDate;
+
+      const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+      daysEl.textContent = `${days} days`;
+      hoursEl.textContent = `${hours} hours`;
+      minutesEl.textContent = `${minutes} minutes`;
+      secondsEl.textContent = `${seconds} seconds`;
+
+      // Add underline lines by applying CSS borderBottom:
+      hoursLineEl.style.borderBottom = "2px solid #ad1457";
+      minutesLineEl.style.borderBottom = "2px solid #ad1457";
+      secondsLineEl.style.borderBottom = "2px solid #ad1457";
+    }
+
+    const messages = [
+      "you're my reason to live.",
+      "im so grateful for you.",
+      "i wish to always be by your side.",
+      "you're my everything.",
+      "i cant live without you.",
+      "i love you kiki."
+    ];
+
+    function showMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'popupMessage';
+      msg.textContent = text;
+      messagesContainer.appendChild(msg);
+    }
+
+    startButton.addEventListener('click', () => {
+      startButton.style.display = 'none';
+      counter.style.display = 'inline-block';
+
+      setTimeout(() => {
+        counter.style.opacity = '1';
+      }, 50);
+
+      updateCounter();
+      setInterval(updateCounter, 1000);
+
+      let msgIndex = 0;
+
+      // Show first message 5 seconds AFTER timer fully faded in (1.5s fade)
+      setTimeout(function showNext() {
+        if (msgIndex < messages.length) {
+          showMessage(messages[msgIndex]);
+          msgIndex++;
+          if (msgIndex < messages.length) {
+            setTimeout(showNext, 4000);
+          }
+        }
+      }, 6500); // 5s delay + 1.5s fade-in time
+    });
+  </script>
+</body>
+</html>
